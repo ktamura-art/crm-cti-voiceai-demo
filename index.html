@@ -1,0 +1,906 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>コールセンターCRM／案件管理 操作デモ</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  :root{
+    --navy:#0b2545; --navy2:#12365f; --blue:#1c5fa8; --blue-l:#eaf2fb; --blue-b:#c7ddf3;
+    --or:#e8590c; --or-l:#fff2e8; --or-b:#ffd0ad;
+    --ink:#232629; --gray:#5f6771; --gray2:#8a919b; --line:#e2e5ea;
+    --bg:#f5f7fa; --card:#fff;
+    --ok:#0f7b46; --ok-l:#e8f6ee; --warn:#b96a00; --warn-l:#fff6e5; --ng:#c02d3c; --ng-l:#fdecee;
+    --mark:#fff3bf; --mark-on:#ffd43b;
+  }
+  body{font-family:"Segoe UI Variable Text","Segoe UI","Yu Gothic UI",Meiryo,sans-serif;font-size:14px;
+       color:var(--ink);background:var(--bg);-webkit-text-size-adjust:100%}
+  button{font-family:inherit;cursor:pointer}
+  svg.ic{width:18px;height:18px;flex:0 0 auto;fill:none;stroke:currentColor;stroke-width:1.6;
+         stroke-linecap:round;stroke-linejoin:round;vertical-align:-4px}
+  svg.ic.sol{fill:currentColor;stroke:none}
+  svg.ic.lg{width:22px;height:22px}
+  svg.ic.sm{width:14px;height:14px}
+
+  /* ===== 上部バー ===== */
+  .appbar{background:var(--navy);color:#fff;height:46px;display:flex;align-items:center;padding:0 14px;gap:12px}
+  .appbar .brand{font-size:14px;font-weight:700;white-space:nowrap;display:flex;align-items:center;gap:8px}
+  .appbar .brand .bx{width:24px;height:24px;border-radius:5px;background:var(--or);display:flex;
+                     align-items:center;justify-content:center}
+  .appbar .sbox{flex:1;max-width:420px;height:28px;background:rgba(255,255,255,.14);border-radius:4px;
+                display:flex;align-items:center;padding:0 10px;font-size:12px;color:#d6e2f0;gap:7px}
+  .appbar .sp{flex:1}
+  .appbar .me{width:27px;height:27px;border-radius:50%;background:var(--or);display:flex;align-items:center;
+              justify-content:center;font-size:10.5px;font-weight:700;flex:0 0 auto}
+  .appbar .who{font-size:11.5px;color:#c8d6e6;text-align:right;line-height:1.35}
+  @media(max-width:760px){.appbar .sbox,.appbar .who{display:none}}
+
+  .demoban{background:#fff8e1;border-bottom:1px solid #f0d78c;padding:6px 14px;font-size:11.5px;
+           color:#7a5b00;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  .demoban b{color:#5c4400}
+
+  /* ===== レイアウト ===== */
+  .wrap{display:flex;min-height:calc(100vh - 76px)}
+  .rail{width:78px;background:#edf1f6;border-right:1px solid var(--line);padding-top:6px;flex:0 0 auto}
+  .rail .r{padding:9px 2px;text-align:center;color:#59616b;font-size:10.5px;line-height:1.3;cursor:pointer;
+           position:relative;border-left:3px solid transparent}
+  .rail .r svg.ic{display:block;margin:0 auto 3px;width:21px;height:21px}
+  .rail .r:hover{background:#e3e9f1}
+  .rail .r.on{background:#fff;color:var(--navy);font-weight:700;border-left-color:var(--or)}
+  .main{flex:1;min-width:0;padding:16px 20px 40px}
+  @media(max-width:760px){
+    .wrap{display:block}
+    .rail{width:100%;display:flex;overflow-x:auto;border-right:none;border-bottom:1px solid var(--line)}
+    .rail .r{flex:0 0 auto;min-width:82px;border-left:none;border-bottom:3px solid transparent}
+    .rail .r.on{border-bottom-color:var(--or)}
+    .main{padding:14px}
+  }
+
+  /* ===== 共通パーツ ===== */
+  h1.pt{font-size:19px;color:var(--navy);font-weight:700;margin-bottom:3px}
+  p.pd{font-size:12.5px;color:var(--gray);margin-bottom:14px;line-height:1.6}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px 16px;margin-bottom:14px}
+  .card>h3{font-size:13.5px;color:var(--navy);font-weight:700;margin-bottom:10px;display:flex;
+           align-items:center;gap:7px;flex-wrap:wrap}
+  .card>h3 .sub{font-size:11px;color:var(--gray2);font-weight:400}
+  .grid{display:grid;gap:14px}
+  .g2{grid-template-columns:1fr 1fr}
+  .g3{grid-template-columns:repeat(3,1fr)}
+  .g4{grid-template-columns:repeat(4,1fr)}
+  .g23{grid-template-columns:1.15fr .85fr}
+  @media(max-width:1000px){.g4{grid-template-columns:repeat(2,1fr)}.g3,.g2,.g23{grid-template-columns:1fr}}
+  @media(max-width:620px){.g4{grid-template-columns:1fr}}
+  .tag{display:inline-flex;align-items:center;gap:4px;font-size:10.5px;padding:2px 8px;border-radius:11px;
+       border:1px solid var(--line);background:#f7f8fa;color:var(--gray);white-space:nowrap}
+  .tag.b{background:var(--blue-l);border-color:var(--blue-b);color:var(--blue)}
+  .tag.o{background:var(--or-l);border-color:var(--or-b);color:var(--or)}
+  .tag.g{background:var(--ok-l);border-color:#bfe3cf;color:var(--ok)}
+  .tag.y{background:var(--warn-l);border-color:#f2ddb0;color:var(--warn)}
+  .tag.r{background:var(--ng-l);border-color:#f5c6cc;color:var(--ng)}
+  .tag.ai{background:#f1ecfd;border-color:#d9cdf7;color:#5b3a9e;font-weight:700}
+  .btn{background:var(--navy);color:#fff;border:none;border-radius:5px;padding:7px 16px;font-size:12.5px;
+       font-weight:700;display:inline-flex;align-items:center;gap:6px}
+  .btn:hover{background:var(--navy2)}
+  .btn.o{background:var(--or)} .btn.o:hover{background:#cf4d05}
+  .btn.gh{background:#fff;color:var(--navy);border:1px solid #b9c4d1}
+  .btn.gh:hover{background:#f0f4f9}
+  .btn:disabled{background:#c3cad3;cursor:default}
+  table{width:100%;border-collapse:collapse;font-size:12px}
+  th{background:#f2f5f9;color:var(--navy);font-weight:700;text-align:left;padding:7px 9px;
+     border-bottom:1px solid var(--line);white-space:nowrap;font-size:11.5px}
+  td{padding:7px 9px;border-bottom:1px solid #eef1f5;vertical-align:top;line-height:1.5}
+  tr:hover td{background:#fafbfd}
+  .num{text-align:right;font-variant-numeric:tabular-nums}
+  .tscroll{overflow-x:auto}
+  .kpi{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px 14px}
+  .kpi .lb{font-size:11px;color:var(--gray);display:flex;align-items:center;gap:5px;margin-bottom:5px}
+  .kpi .vl{font-size:24px;font-weight:700;color:var(--navy);line-height:1.15;font-variant-numeric:tabular-nums}
+  .kpi .vl small{font-size:12px;font-weight:400;color:var(--gray)}
+  .kpi .df{font-size:11px;margin-top:4px}
+  .kpi .df.up{color:var(--ok)} .kpi .df.dn{color:var(--ng)}
+  .note{background:#f7f9fc;border-left:3px solid var(--blue-b);padding:9px 12px;font-size:11.5px;
+        color:var(--gray);line-height:1.65;border-radius:0 5px 5px 0}
+  .note b{color:var(--navy)}
+  .ai-box{background:linear-gradient(180deg,#f6f2ff,#fbf9ff);border:1px solid #ddd2f5;border-radius:8px;padding:12px 14px}
+  .ai-box .hd{font-size:12px;font-weight:700;color:#5b3a9e;display:flex;align-items:center;gap:6px;margin-bottom:8px}
+  .bar{height:7px;border-radius:4px;background:#e8ecf1;overflow:hidden}
+  .bar>i{display:block;height:100%;border-radius:4px;background:var(--blue)}
+  .hr{height:1px;background:var(--line);margin:12px 0}
+
+  /* ===== 着信ポップアップ ===== */
+  .callpop{position:fixed;right:18px;bottom:18px;width:308px;background:#fff;border-radius:10px;z-index:60;
+           box-shadow:0 10px 34px rgba(11,37,69,.28);border:1px solid #d5dde7;overflow:hidden;
+           transform:translateY(140%);transition:transform .32s cubic-bezier(.2,.8,.3,1)}
+  .callpop.on{transform:translateY(0)}
+  .callpop .h{background:var(--ok);color:#fff;padding:8px 12px;font-size:12px;font-weight:700;
+              display:flex;align-items:center;gap:7px}
+  .callpop .h .rg{width:8px;height:8px;border-radius:50%;background:#fff;animation:bl 1s infinite}
+  @keyframes bl{50%{opacity:.25}}
+  .callpop .b{padding:12px}
+  .callpop .nm{font-size:16px;font-weight:700;color:var(--navy)}
+  .callpop .mt{font-size:11.5px;color:var(--gray);line-height:1.6;margin-top:3px}
+  .callpop .ac{display:flex;gap:8px;margin-top:11px}
+  .callpop .ac .btn{flex:1;justify-content:center;padding:8px 0}
+
+  /* ===== 通話画面 ===== */
+  .callhead{display:flex;align-items:center;gap:12px;background:var(--navy);color:#fff;border-radius:8px 8px 0 0;
+            padding:10px 14px;flex-wrap:wrap}
+  .callhead .av{width:38px;height:38px;border-radius:50%;background:var(--or);display:flex;align-items:center;
+                justify-content:center;font-size:14px;font-weight:700;flex:0 0 auto}
+  .callhead .nm{font-size:15px;font-weight:700}
+  .callhead .sb{font-size:11.5px;color:#c2d2e4;margin-top:2px}
+  .callhead .rt{margin-left:auto;text-align:right;font-size:11.5px;color:#c2d2e4}
+  .callhead .rt .tm{font-size:17px;font-weight:700;color:#fff;font-variant-numeric:tabular-nums}
+  .callbody{background:#fff;border:1px solid var(--line);border-top:none;border-radius:0 0 8px 8px}
+  .cbcols{display:grid;grid-template-columns:.9fr 1.1fr;gap:0}
+  @media(max-width:960px){.cbcols{grid-template-columns:1fr}}
+  .cbcols>div{padding:13px 15px}
+  .cbcols>div:first-child{border-right:1px solid var(--line)}
+  @media(max-width:960px){.cbcols>div:first-child{border-right:none;border-bottom:1px solid var(--line)}}
+  .sh{font-size:11.5px;font-weight:700;color:var(--navy);text-transform:none;margin-bottom:8px;
+      display:flex;align-items:center;gap:6px}
+  .kv{display:grid;grid-template-columns:86px 1fr;gap:4px 10px;font-size:12px;line-height:1.6}
+  .kv dt{color:var(--gray2);font-size:11.5px}
+  .kv dd{color:var(--ink)}
+  .trs{height:246px;overflow-y:auto;background:#f8fafc;border:1px solid var(--line);border-radius:6px;padding:10px}
+  .msg{margin-bottom:9px;display:flex;gap:8px;font-size:12px;line-height:1.6;animation:fin .3s}
+  @keyframes fin{from{opacity:0;transform:translateY(6px)}}
+  .msg .sp{flex:0 0 auto;width:44px;font-size:10.5px;font-weight:700;padding-top:2px}
+  .msg.c .sp{color:var(--or)} .msg.o .sp{color:var(--blue)}
+  .msg .tx{background:#fff;border:1px solid var(--line);border-radius:6px;padding:6px 9px;flex:1}
+  .msg.o .tx{background:var(--blue-l);border-color:var(--blue-b)}
+  .msg .tm{font-size:10px;color:var(--gray2);margin-left:auto;padding-top:3px}
+  .typing{display:inline-flex;gap:3px;align-items:center}
+  .typing i{width:5px;height:5px;border-radius:50%;background:var(--gray2);animation:tp 1.1s infinite}
+  .typing i:nth-child(2){animation-delay:.15s} .typing i:nth-child(3){animation-delay:.3s}
+  @keyframes tp{0%,60%,100%{opacity:.25}30%{opacity:1}}
+  .old-vs-new{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  @media(max-width:760px){.old-vs-new{grid-template-columns:1fr}}
+  .ovn{border:1px solid var(--line);border-radius:7px;padding:11px 13px}
+  .ovn.old{background:#fbfbfc}
+  .ovn.new{background:var(--ok-l);border-color:#bfe3cf}
+  .ovn .t{font-size:11.5px;font-weight:700;margin-bottom:7px;display:flex;align-items:center;gap:6px}
+  .ovn.old .t{color:var(--gray)} .ovn.new .t{color:var(--ok)}
+  .ovn .txt{font-size:12px;line-height:1.7;color:var(--ink)}
+  .ovn .txt.dim{color:var(--gray2)}
+
+  /* ===== タイムライン ===== */
+  .tl{position:relative;padding-left:30px}
+  .tl:before{content:'';position:absolute;left:9px;top:6px;bottom:6px;width:2px;background:var(--line)}
+  .tl .it{position:relative;padding-bottom:16px}
+  .tl .it:last-child{padding-bottom:0}
+  .tl .it:before{content:'';position:absolute;left:-25px;top:4px;width:12px;height:12px;border-radius:50%;
+                 background:#fff;border:2.5px solid var(--blue)}
+  .tl .it.done:before{background:var(--ok);border-color:var(--ok)}
+  .tl .it.now:before{background:var(--or);border-color:var(--or);box-shadow:0 0 0 4px var(--or-l)}
+  .tl .it.wait:before{background:#fff;border-color:var(--gray2)}
+  .tl .hd{display:flex;align-items:baseline;gap:9px;flex-wrap:wrap}
+  .tl .hd .ttl{font-size:12.5px;font-weight:700;color:var(--navy)}
+  .tl .hd .dt{font-size:11px;color:var(--gray2);font-variant-numeric:tabular-nums}
+  .tl .bd{font-size:12px;color:var(--gray);line-height:1.65;margin-top:3px}
+  .tl .bd b{color:var(--ink)}
+  .tl .el{font-size:10.5px;color:var(--warn);margin-top:3px}
+
+  /* ===== カンバン ===== */
+  .kb{display:grid;grid-template-columns:repeat(5,minmax(180px,1fr));gap:10px;overflow-x:auto;padding-bottom:6px}
+  @media(max-width:1100px){.kb{grid-template-columns:repeat(5,minmax(168px,1fr))}}
+  .kbcol{background:#eef1f6;border-radius:7px;padding:8px}
+  .kbcol .ch{font-size:11.5px;font-weight:700;color:var(--navy);display:flex;align-items:center;
+             justify-content:space-between;margin-bottom:7px;padding:0 2px}
+  .kbcol .ch .cn{background:#fff;border-radius:10px;padding:1px 8px;font-size:10.5px;color:var(--gray)}
+  .kbc{background:#fff;border:1px solid var(--line);border-left:3px solid var(--blue);border-radius:5px;
+       padding:8px 9px;margin-bottom:7px;cursor:pointer;transition:box-shadow .15s}
+  .kbc:hover{box-shadow:0 3px 10px rgba(11,37,69,.12)}
+  .kbc.sel{border-color:var(--or);border-left-color:var(--or);background:var(--or-l)}
+  .kbc.al{border-left-color:var(--ng)}
+  .kbc.ok{border-left-color:var(--ok)}
+  .kbc .id{font-size:10px;color:var(--gray2);font-variant-numeric:tabular-nums}
+  .kbc .tt{font-size:12px;font-weight:700;color:var(--ink);line-height:1.45;margin:2px 0 5px}
+  .kbc .mt{font-size:10.5px;color:var(--gray);display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+
+  /* ===== 構成図 ===== */
+  .arch{background:#fff;border:1px solid var(--line);border-radius:8px;padding:6px}
+  .arch svg{width:100%;height:auto;display:block}
+  .lgd{display:flex;gap:14px;flex-wrap:wrap;font-size:11px;color:var(--gray);margin-top:8px}
+  .lgd i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+
+  /* ===== 管理画面 ===== */
+  .adm{display:grid;grid-template-columns:180px 1fr;border:1px solid var(--line);border-radius:7px;overflow:hidden}
+  @media(max-width:760px){.adm{grid-template-columns:1fr}}
+  .adm .sd{background:#f5f7fa;border-right:1px solid var(--line);padding:9px 0;font-size:12px}
+  .adm .sd .i{padding:6px 12px;color:var(--gray);display:flex;align-items:center;gap:7px}
+  .adm .sd .i.on{background:#fff;color:var(--navy);font-weight:700;box-shadow:inset 3px 0 0 var(--or)}
+  .adm .ct{padding:12px 14px;background:#fff}
+  .tabs{display:flex;gap:2px;border-bottom:1px solid var(--line);margin-bottom:12px;overflow-x:auto}
+  .tabs button{background:none;border:none;padding:8px 14px;font-size:12.5px;color:var(--gray);
+               border-bottom:2.5px solid transparent;white-space:nowrap}
+  .tabs button.on{color:var(--navy);font-weight:700;border-bottom-color:var(--or)}
+  .pg{display:none} .pg.on{display:block}
+  .stp{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:11.5px;color:var(--gray)}
+  .stp .s{background:#fff;border:1px solid var(--line);border-radius:5px;padding:6px 11px;display:flex;
+          align-items:center;gap:6px}
+  .stp .s b{color:var(--navy);font-size:12px}
+  .stp .ar{color:var(--gray2)}
+  .fx{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  .sat{display:inline-flex;gap:1px;color:#f0a500}
+</style>
+</head>
+<body>
+<svg style="display:none" xmlns="http://www.w3.org/2000/svg">
+<symbol id="i-phone" viewBox="0 0 24 24"><path d="M6.6 3.5h-2A1.6 1.6 0 003 5.1c0 8.2 7.7 15.9 15.9 15.9a1.6 1.6 0 001.6-1.6v-2a1.6 1.6 0 00-1.3-1.6l-2.6-.5a1.6 1.6 0 00-1.6.7l-.7 1a13 13 0 01-5.3-5.3l1-.7a1.6 1.6 0 00.7-1.6l-.5-2.6a1.6 1.6 0 00-1.6-1.3z"/></symbol>
+<symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 20.5c0-3.6 3.4-5.6 7.5-5.6s7.5 2 7.5 5.6"/></symbol>
+<symbol id="i-board" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16M15 4v16"/></symbol>
+<symbol id="i-wrench" viewBox="0 0 24 24"><path d="M14.5 6a3.8 3.8 0 015.2 5.2l-9 9-4 1 1-4z"/><path d="M4 4l4 4"/></symbol>
+<symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></symbol>
+<symbol id="i-plug" viewBox="0 0 24 24"><rect x="3" y="7" width="7" height="10" rx="1.6"/><rect x="14" y="7" width="7" height="10" rx="1.6"/><path d="M10 12h4"/></symbol>
+<symbol id="i-ai" viewBox="0 0 24 24"><path d="M12 3l1.9 4.6L18.5 9l-4.6 1.9L12 15.5l-1.9-4.6L5.5 9l4.6-1.4z"/><path d="M18 16.5l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></symbol>
+<symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.6"/><path d="M12 7.4V12l3.2 2"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="M4.5 12.6l5 5 10-10.6"/></symbol>
+<symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 4.2l8.4 15H3.6z"/><path d="M12 9.6v4M12 16.4v.1"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.4 15.4L21 21"/></symbol>
+<symbol id="i-bell" viewBox="0 0 24 24"><path d="M6.5 9.5a5.5 5.5 0 0111 0c0 4 1.5 5.5 1.5 5.5H5s1.5-1.5 1.5-5.5z"/><path d="M10.2 18.6a2 2 0 003.6 0"/></symbol>
+<symbol id="i-doc" viewBox="0 0 24 24"><path d="M6 3h8l5 5v13H6z"/><path d="M14 3v5h5M9 13h7M9 17h5"/></symbol>
+<symbol id="i-dept" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.4"/><rect x="14" y="14" width="7" height="7" rx="1.4"/><path d="M6.5 10v5.5h7.5"/></symbol>
+<symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3.6l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17.6 6.6 20.5l1-6.1L3.2 10l6.1-.9z"/></symbol>
+<symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="10" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0013 0M12 18v3"/></symbol>
+<symbol id="i-link" viewBox="0 0 24 24"><path d="M10 13.8a4 4 0 005.7 0l2.9-2.9a4 4 0 10-5.7-5.7l-1.2 1.2"/><path d="M14 10.2a4 4 0 00-5.7 0l-2.9 2.9a4 4 0 105.7 5.7l1.2-1.2"/></symbol>
+<symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5l12 7.5-12 7.5z"/></symbol>
+<symbol id="i-sync" viewBox="0 0 24 24"><path d="M20 12a8 8 0 01-13.7 5.6L4 15.4"/><path d="M4 12a8 8 0 0113.7-5.6L20 8.6"/><path d="M4 20v-4.6h4.6M20 4v4.6h-4.6"/></symbol>
+<symbol id="i-flow" viewBox="0 0 24 24"><rect x="3" y="4" width="6" height="5" rx="1.2"/><rect x="15" y="4" width="6" height="5" rx="1.2"/><rect x="9" y="15" width="6" height="5" rx="1.2"/><path d="M6 9v3h12V9M12 12v3"/></symbol>
+</svg>
+
+<div class="appbar">
+  <div class="brand"><span class="bx"><svg class="ic" style="width:14px;height:14px;stroke:#fff"><use href="#i-phone"/></svg></span>顧客対応CRM<span style="font-weight:400;color:#9fb4cb;font-size:11.5px">/ 案件管理</span></div>
+  <div class="sbox"><svg class="ic sm"><use href="#i-search"/></svg>顧客名・電話番号・案件番号で検索</div>
+  <div class="sp"></div>
+  <div class="who">サポートセンター<br>オペレーター</div>
+  <div class="me">OP</div>
+</div>
+<div class="demoban">
+  <b>デモ画面</b><span>画面・数値・顧客名はすべて架空のサンプルです。実データは含まれていません。</span>
+  <span class="tag o">操作可</span>
+</div>
+
+<div class="wrap">
+<nav class="rail">
+  <div class="r on" data-p="p1"><svg class="ic"><use href="#i-phone"/></svg>着信対応</div>
+  <div class="r" data-p="p2"><svg class="ic"><use href="#i-dept"/></svg>案件<br>タイムライン</div>
+  <div class="r" data-p="p3"><svg class="ic"><use href="#i-board"/></svg>案件ボード</div>
+  <div class="r" data-p="p4"><svg class="ic"><use href="#i-wrench"/></svg>工事管理</div>
+  <div class="r" data-p="p5"><svg class="ic"><use href="#i-chart"/></svg>分析</div>
+  <div class="r" data-p="p6"><svg class="ic"><use href="#i-plug"/></svg>構成・連携</div>
+</nav>
+<main class="main">
+<!-- ============ P1 着信対応 ============ -->
+<section class="pg on" id="p1">
+  <h1 class="pt">着信対応 ― CTI連携＋通話の自動文字起こし・AI要約</h1>
+  <p class="pd">電話着信と同時に顧客情報を自動表示。通話内容はリアルタイムに文字起こしされ、終話時にAIが「要約・分類・緊急度・次アクション」を自動生成して案件として登録します。<b>オペレーターの手入力による要約作業をゼロに近づける</b>ことが狙いです。</p>
+
+  <div class="card" style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+    <button class="btn o" id="btnCall"><svg class="ic sm sol"><use href="#i-play"/></svg>着信をシミュレートする</button>
+    <span style="font-size:11.5px;color:var(--gray)">※ 着信 → 顧客画面自動表示 → 通話の文字起こし → AI要約 → 案件自動登録までを再現します（約25秒）</span>
+    <span class="sp" style="flex:1"></span>
+    <button class="btn gh" id="btnReset">リセット</button>
+  </div>
+
+  <div id="callArea" style="display:none">
+    <div class="callhead">
+      <div class="av">MK</div>
+      <div>
+        <div class="nm">松本 佳代 様 <span class="tag" style="background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.3);color:#dce8f5">個人／光テレビ＋ネット</span></div>
+        <div class="sb">顧客ID C-0428-1173 ／ 発信番号 025-5xx-xxxx（登録済み・自動照合）</div>
+      </div>
+      <div class="rt">通話時間<div class="tm" id="callTimer">00:00</div></div>
+    </div>
+    <div class="callbody">
+      <div class="cbcols">
+        <div>
+          <div class="sh"><svg class="ic sm"><use href="#i-user"/></svg>顧客カルテ（着信と同時に自動表示）</div>
+          <dl class="kv">
+            <dt>契約</dt><dd>インターネット 1G／TVセット／IP電話（3回線）</dd>
+            <dt>住所</dt><dd>市内 中通町 4-12-8 サンハイツ 302</dd>
+            <dt>加入日</dt><dd>2019/06/01（契約 7年目）</dd>
+            <dt>設備</dt><dd>集合住宅／棟内VDSL・宅内ONU（HGW-3200）</dd>
+            <dt>請求</dt><dd>口座振替・滞納なし</dd>
+          </dl>
+          <div class="hr"></div>
+          <div class="sh"><svg class="ic sm"><use href="#i-clock"/></svg>直近の対応履歴</div>
+          <table>
+            <tr><td style="width:74px;color:var(--gray2)">2026/07/18</td><td>速度低下の申告 → 遠隔で回線品質確認、モデム再起動で回復</td></tr>
+            <tr><td style="color:var(--gray2)">2026/05/02</td><td>チャンネル追加のお申込み（営業部・受付完了）</td></tr>
+            <tr><td style="color:var(--gray2)">2026/02/09</td><td>宅内配線工事（工事№ K-26-0311／リードタイム 8日）</td></tr>
+          </table>
+          <div class="ai-box" id="aiHint" style="margin-top:12px;display:none">
+            <div class="hd"><svg class="ic sm sol"><use href="#i-ai"/></svg>AIの事前サジェスト</div>
+            <div style="font-size:12px;line-height:1.7">
+              同一顧客で<b>2か月以内に類似申告（速度低下）</b>があります。<br>
+              同一集合住宅の他2件でも直近1週間に速度申告 → <span class="tag r">棟内設備の共通要因の可能性</span><br>
+              推奨：遠隔品質チェック → 改善しなければ技術部門へエスカレーション
+            </div>
+          </div>
+        </div>
+        <div>
+          <div class="sh"><svg class="ic sm"><use href="#i-mic"/></svg>リアルタイム文字起こし <span class="tag ai" style="margin-left:auto">話者分離あり</span></div>
+          <div class="trs" id="trs"><div style="font-size:11.5px;color:var(--gray2);text-align:center;padding-top:96px">通話を開始すると、ここに会話が自動で記録されます</div></div>
+          <div style="font-size:11px;color:var(--gray2);margin-top:7px">録音・文字起こしの利用について、通話開始時に自動音声で案内する運用を想定しています。</div>
+        </div>
+      </div>
+    </div>
+
+    <div id="afterCall" style="display:none;margin-top:14px">
+      <div class="card">
+        <h3><svg class="ic sm sol" style="color:#5b3a9e"><use href="#i-ai"/></svg>終話時に AI が自動生成した対応記録<span class="tag ai">自動生成</span><span class="sub">オペレーターは内容を確認して保存するだけ（修正も可）</span></h3>
+        <div class="grid g23">
+          <div>
+            <dl class="kv" style="grid-template-columns:96px 1fr">
+              <dt>分類</dt><dd><span class="tag b">インターネット</span> <span class="tag b">速度低下</span> <span class="tag b">集合住宅</span></dd>
+              <dt>緊急度</dt><dd><span class="tag y">中（同一棟で複数申告あり）</span></dd>
+              <dt>要約</dt><dd>夜間（21時前後）にインターネットが極端に遅くなる。有線・無線とも同様。ルーター再起動では改善せず。7/18にも同様の申告あり。同一集合住宅の他世帯でも同時期に発生。テレビ・電話は正常。</dd>
+              <dt>確認済み事項</dt><dd>ONU ランプ正常／有線でも再現／速度実測 約12Mbps（契約1G）／発生は平日夜のみ</dd>
+              <dt>顧客の希望</dt><dd>在宅勤務のため平日夜の改善を優先。訪問は土曜午前を希望。</dd>
+              <dt>次アクション</dt><dd><b>技術部門へエスカレーション</b>（棟内設備の共通要因調査）＋ 土曜午前の訪問枠を仮確保</dd>
+            </dl>
+          </div>
+          <div>
+            <div class="note" style="margin-bottom:10px"><b>案件を自動起票しました</b><br>案件№ <b>A-26-08411</b>／受付：サポートセンター<br>振り分け先：<b>技術部門（伝送設備）</b>／SLA：一次回答 24時間<br>関連付け：7/18の申告・同一棟の他2件を自動リンク</div>
+            <div class="stp" style="flex-direction:column;align-items:stretch;gap:6px">
+              <div class="s"><svg class="ic sm" style="color:var(--ok)"><use href="#i-check"/></svg><b>通話録音・文字起こし</b>を案件に添付</div>
+              <div class="s"><svg class="ic sm" style="color:var(--ok)"><use href="#i-check"/></svg><b>技術部門</b>へ自動通知（Teams／メール）</div>
+              <div class="s"><svg class="ic sm" style="color:var(--ok)"><use href="#i-check"/></svg><b>ナレッジ候補</b>として蓄積（類似案件の解決手順を提示）</div>
+            </div>
+          </div>
+        </div>
+        <div class="hr"></div>
+        <div class="old-vs-new">
+          <div class="ovn old">
+            <div class="t"><svg class="ic sm"><use href="#i-doc"/></svg>現状：オペレーターが手入力で要約</div>
+            <div class="txt dim">「インターネット繋がらない」</div>
+            <div style="font-size:11px;color:var(--gray2);margin-top:8px;line-height:1.6">
+              入力時間 約2分／件。詳細は残らず、分析も原因追跡もできない。対応品質は担当者依存。
+            </div>
+          </div>
+          <div class="ovn new">
+            <div class="t"><svg class="ic sm"><use href="#i-check"/></svg>導入後：AIが詳細まで自動記録</div>
+            <div class="txt">発生時間帯・再現条件・実測値・既往履歴・顧客の希望納期まで構造化されて残る</div>
+            <div style="font-size:11px;color:var(--ok);margin-top:8px;line-height:1.6">
+              入力時間 約0分（確認のみ）／全文検索・分類集計・傾向分析が可能に。
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" id="p1idle">
+    <h3><svg class="ic sm"><use href="#i-sync"/></svg>この画面が実現する処理の流れ</h3>
+    <div class="stp">
+      <div class="s"><b>1</b>コールシステムから着信（CTI）</div><span class="ar">→</span>
+      <div class="s"><b>2</b>電話番号で顧客を自動照合・画面表示</div><span class="ar">→</span>
+      <div class="s"><b>3</b>通話を録音・リアルタイム文字起こし</div><span class="ar">→</span>
+      <div class="s"><b>4</b>AIが要約・分類・緊急度を判定</div><span class="ar">→</span>
+      <div class="s"><b>5</b>案件を自動起票し担当部署へ振り分け</div>
+    </div>
+    <div class="note" style="margin-top:12px">
+      <b>既存システムとの関係</b>：コールシステム側は着信イベントと発信番号のみを連携（CTI）。文字起こし・要約はクラウドのAI音声サービスで処理し、結果をCRMの案件レコードに書き込みます。オペレーターの操作は「確認して保存」の1クリックです。
+    </div>
+  </div>
+</section>
+
+<!-- ============ P2 案件タイムライン ============ -->
+<section class="pg" id="p2">
+  <h1 class="pt">案件タイムライン ― 部署間の依頼と進捗を時系列で可視化</h1>
+  <p class="pd">受付から完了までを1本の時系列で保持します。「他部署へ渡したあとが見えない」状態を解消し、<b>どの部署で何日滞留しているか</b>を自動で算出・アラートします。</p>
+  <div class="grid g23">
+    <div>
+      <div class="card" style="margin-bottom:0">
+        <h3><svg class="ic sm"><use href="#i-dept"/></svg>案件の時系列<span class="sub" id="tlCaseNo"></span></h3>
+        <div id="tlHead" style="margin-bottom:12px"></div>
+        <div class="tl" id="tlBody"></div>
+      </div>
+    </div>
+    <div>
+      <div class="card">
+        <h3><svg class="ic sm"><use href="#i-search"/></svg>案件を切り替えて確認</h3>
+        <div id="caseList"></div>
+      </div>
+      <div class="card">
+        <h3><svg class="ic sm"><use href="#i-alert"/></svg>滞留アラート（自動判定）</h3>
+        <table>
+          <thead><tr><th>案件</th><th>滞留先</th><th class="num">滞留</th></tr></thead>
+          <tbody>
+            <tr><td>A-26-08207</td><td>工事業者手配</td><td class="num" style="color:var(--ng);font-weight:700">9日</td></tr>
+            <tr><td>A-26-08315</td><td>営業部（契約変更）</td><td class="num" style="color:var(--ng);font-weight:700">6日</td></tr>
+            <tr><td>A-26-08360</td><td>技術部門（調査）</td><td class="num" style="color:var(--warn);font-weight:700">4日</td></tr>
+            <tr><td>A-26-08402</td><td>ヘルプデスク</td><td class="num" style="color:var(--warn)">3日</td></tr>
+          </tbody>
+        </table>
+        <div class="note" style="margin-top:10px">部署ごとに<b>標準日数（SLA）</b>を設定し、超過分を毎朝自動通知します。「言ったはず／聞いていない」を記録で解決します。</div>
+      </div>
+      <div class="card">
+        <h3><svg class="ic sm"><use href="#i-clock"/></svg>部署別の平均滞留日数</h3>
+        <div id="deptBars"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ P3 案件ボード ============ -->
+<section class="pg" id="p3">
+  <h1 class="pt">案件ボード ― 部署をまたいだ進捗の一覧</h1>
+  <p class="pd">ステータス別に全案件を表示します。担当部署・担当者・経過日数・SLA超過が一目でわかり、朝会でそのまま使える画面です。カードをクリックすると内容を確認できます。</p>
+  <div class="grid g4" style="margin-bottom:14px">
+    <div class="kpi"><div class="lb"><svg class="ic sm"><use href="#i-board"/></svg>未完了案件</div><div class="vl">147<small> 件</small></div><div class="df">うち他部署預り 61件</div></div>
+    <div class="kpi"><div class="lb"><svg class="ic sm"><use href="#i-alert"/></svg>SLA超過</div><div class="vl" style="color:var(--ng)">12<small> 件</small></div><div class="df dn">前週比 +3件</div></div>
+    <div class="kpi"><div class="lb"><svg class="ic sm"><use href="#i-check"/></svg>一次解決率</div><div class="vl">68.4<small> %</small></div><div class="df up">前月比 +5.1pt</div></div>
+    <div class="kpi"><div class="lb"><svg class="ic sm"><use href="#i-clock"/></svg>平均クローズ日数</div><div class="vl">4.2<small> 日</small></div><div class="df up">前月比 -1.3日</div></div>
+  </div>
+  <div class="card">
+    <h3><svg class="ic sm"><use href="#i-board"/></svg>ステータス別ボード<span class="sub">表示：全部署／2026年8月</span></h3>
+    <div class="kb" id="kb"></div>
+  </div>
+  <div class="card" id="kbDetail" style="display:none"></div>
+</section>
+
+<!-- ============ P4 工事管理 ============ -->
+<section class="pg" id="p4">
+  <h1 class="pt">工事管理 ― リードタイムと顧客満足度の定量把握</h1>
+  <p class="pd">年間 7,000〜8,000件規模の工事案件について、<b>申込から完了までのリードタイム</b>を自動計測します。顧客の希望納期と実際の完了日の差異、工事業者ごとの実績、完了後アンケートによる満足度をひとつの画面で管理します。</p>
+  <div class="grid g4" style="margin-bottom:14px">
+    <div class="kpi"><div class="lb"><svg class="ic sm"><use href="#i-wrench"/></svg>工事件数（年換算）</div><div class="vl">7,480<small> 件</small></div><div class="df">月平均 623件</div></div>
+    <div class="kpi"><div class="lb"><svg class="ic sm"><use href="#i-clock"/></svg>平均リードタイム</div><div class="vl">9.4<small> 日</small></div><div class="df up">目標 8.0日</div></div>
+    <div class="kpi"><div class="lb"><svg class="ic sm"><use href="#i-check"/></svg>希望納期の充足率</div><div class="vl">82.6<small> %</small></div><div class="df dn">希望日超過 1,301件/年</div></div>
+    <div class="kpi"><div class="lb"><svg class="ic sm"><use href="#i-star"/></svg>工事後 満足度</div><div class="vl">4.1<small> / 5.0</small></div><div class="df">回答率 34%（自動配信）</div></div>
+  </div>
+  <div class="grid g2">
+    <div class="card">
+      <h3><svg class="ic sm"><use href="#i-clock"/></svg>リードタイムの内訳（平均9.4日の分解）</h3>
+      <div id="ltBreak"></div>
+      <div class="note" style="margin-top:10px"><b>ボトルネックの特定</b>：工事業者への手配〜日程確定に平均3.8日。ここが全体の4割を占めており、依頼〜受諾のやり取りを自動化する優先度が最も高い区間です。</div>
+    </div>
+    <div class="card">
+      <h3><svg class="ic sm"><use href="#i-chart"/></svg>希望納期と実完了日の差異分布</h3>
+      <div id="gapChart"></div>
+      <div class="note" style="margin-top:10px">「希望日どおり」は全体の <b>52%</b>。3日以上遅れた案件は満足度が平均 <b>2.9</b> まで低下しており、遅延と満足度の相関を定量的に把握できます。</div>
+    </div>
+  </div>
+  <div class="card">
+    <h3><svg class="ic sm"><use href="#i-wrench"/></svg>工事案件一覧<span class="sub">申込〜完了まで自動計測／既存の工事管理システムと双方向連携</span></h3>
+    <div class="tscroll">
+    <table>
+      <thead><tr><th>工事№</th><th>種別</th><th>申込</th><th>希望日</th><th>確定日</th><th>完了</th><th class="num">LT</th><th>差異</th><th>業者</th><th>満足度</th><th>状態</th></tr></thead>
+      <tbody id="kojiRows"></tbody>
+    </table>
+    </div>
+  </div>
+  <div class="grid g2">
+    <div class="card">
+      <h3><svg class="ic sm"><use href="#i-dept"/></svg>工事業者別の実績</h3>
+      <div class="tscroll"><table>
+        <thead><tr><th>業者</th><th class="num">件数/月</th><th class="num">平均LT</th><th class="num">希望日充足</th><th class="num">満足度</th></tr></thead>
+        <tbody>
+          <tr><td>A工事協力会社</td><td class="num">214</td><td class="num">7.8日</td><td class="num" style="color:var(--ok)">91%</td><td class="num">4.4</td></tr>
+          <tr><td>B設備工業</td><td class="num">186</td><td class="num">9.1日</td><td class="num">84%</td><td class="num">4.1</td></tr>
+          <tr><td>C通信建設</td><td class="num">142</td><td class="num">11.6日</td><td class="num" style="color:var(--warn)">73%</td><td class="num">3.7</td></tr>
+          <tr><td>D電設</td><td class="num">81</td><td class="num">13.2日</td><td class="num" style="color:var(--ng)">64%</td><td class="num" style="color:var(--ng)">3.2</td></tr>
+        </tbody>
+      </table></div>
+      <div class="note" style="margin-top:10px">業者任せだった工事の進捗を数値化。<b>繁忙期の配分見直しや単価交渉の根拠</b>として使えます。</div>
+    </div>
+    <div class="card">
+      <h3><svg class="ic sm"><use href="#i-star"/></svg>工事完了後アンケートの自動配信</h3>
+      <div class="stp" style="margin-bottom:10px">
+        <div class="s"><b>1</b>完了登録</div><span class="ar">→</span>
+        <div class="s"><b>2</b>翌日SMS／メール送信</div><span class="ar">→</span>
+        <div class="s"><b>3</b>3問回答（10秒）</div><span class="ar">→</span>
+        <div class="s"><b>4</b>案件・業者に自動紐付け</div>
+      </div>
+      <div id="satBars"></div>
+      <div class="note" style="margin-top:10px">低評価（★1〜2）は<b>自動でフォロー案件を起票</b>し、担当部署に通知します。放置による解約リスクを抑えます。</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ P5 分析 ============ -->
+<section class="pg" id="p5">
+  <h1 class="pt">分析ダッシュボード ― 蓄積した対応履歴を業務改善につなげる</h1>
+  <p class="pd">AIが構造化した対応履歴を集計します。手入力の要約では不可能だった<b>「何が・いつ・どこで起きているか」の分析</b>が可能になり、設備投資や人員配置の判断根拠になります。</p>
+  <div class="grid g4" style="margin-bottom:14px">
+    <div class="kpi"><div class="lb">月間 問い合わせ件数</div><div class="vl">4,860<small> 件</small></div><div class="df">うち電話 82%</div></div>
+    <div class="kpi"><div class="lb">平均通話時間（AHT）</div><div class="vl">6:12</div><div class="df up">記録作業の削減で -1:48</div></div>
+    <div class="kpi"><div class="lb">記録作業の削減時間</div><div class="vl">162<small> 時間/月</small></div><div class="df up">要約入力 2分×4,860件</div></div>
+    <div class="kpi"><div class="lb">解約に至った不満要因</div><div class="vl">工事遅延</div><div class="df dn">解約理由の 31%</div></div>
+  </div>
+  <div class="grid g2">
+    <div class="card"><h3><svg class="ic sm"><use href="#i-chart"/></svg>問い合わせ件数と一次解決率の推移</h3><div id="trendChart"></div></div>
+    <div class="card"><h3><svg class="ic sm"><use href="#i-chart"/></svg>問い合わせ分類（AI自動分類・当月）</h3><div id="catChart"></div></div>
+  </div>
+  <div class="grid g2">
+    <div class="card">
+      <h3><svg class="ic sm sol" style="color:#5b3a9e"><use href="#i-ai"/></svg>AIによる兆候検知<span class="tag ai">自動</span></h3>
+      <div style="font-size:12px;line-height:1.8">
+        <div style="border-left:3px solid var(--ng);background:var(--ng-l);padding:9px 12px;border-radius:0 5px 5px 0;margin-bottom:9px">
+          <b>中通町エリア／集合住宅3棟</b>で「夜間の速度低下」の申告が直近7日で <b>7件</b>（通常の4.5倍）。棟内伝送設備の共通要因の可能性 → 技術部門へ調査依頼を推奨。
+        </div>
+        <div style="border-left:3px solid var(--warn);background:var(--warn-l);padding:9px 12px;border-radius:0 5px 5px 0;margin-bottom:9px">
+          <b>「配信アプリが映らない」</b>の申告が前月比 <b>+68%</b>。特定機種のファームウェア更新後に集中 → ナレッジ整備とお知らせ掲載を推奨。
+        </div>
+        <div style="border-left:3px solid var(--blue);background:var(--blue-l);padding:9px 12px;border-radius:0 5px 5px 0">
+          <b>同一顧客3回以上の再申告が 84件/月</b>。うち62%が初回で解決できていない → 該当ナレッジの改訂候補を自動抽出。
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <h3><svg class="ic sm"><use href="#i-doc"/></svg>ナレッジ管理（対応履歴からの自動生成）</h3>
+      <div class="tscroll"><table>
+        <thead><tr><th>ナレッジ</th><th class="num">参照/月</th><th class="num">解決率</th><th>状態</th></tr></thead>
+        <tbody>
+          <tr><td>集合住宅で夜間のみ速度低下する場合の切り分け</td><td class="num">312</td><td class="num" style="color:var(--ok)">88%</td><td><span class="tag g">公開中</span></td></tr>
+          <tr><td>HGW-3200 のランプ状態別 一次対応</td><td class="num">268</td><td class="num" style="color:var(--ok)">92%</td><td><span class="tag g">公開中</span></td></tr>
+          <tr><td>配信アプリのログインエラー（機種別）</td><td class="num">141</td><td class="num" style="color:var(--warn)">61%</td><td><span class="tag y">改訂候補</span></td></tr>
+          <tr><td>引越に伴う移設工事の受付手順</td><td class="num">97</td><td class="num">79%</td><td><span class="tag ai">AI下書き</span></td></tr>
+        </tbody>
+      </table></div>
+      <div class="note" style="margin-top:10px">類似案件の解決手順をAIが下書きし、管理者が承認して公開。<b>属人化していた対応ノウハウを資産化</b>します。オペレーターは通話中に自動で関連ナレッジの提示を受けられます。</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ P6 構成・連携 ============ -->
+<section class="pg" id="p6">
+  <h1 class="pt">システム構成と既存システムとの連携</h1>
+  <p class="pd">クラウド上のローコード基盤で構築します。<b>コールシステム（CTI）・既存の顧客／工事管理システムとはAPI連携</b>し、既存資産を残したまま段階的に移行できる構成です。</p>
+  <div class="card arch">
+    <svg viewBox="0 0 1000 560" role="img" aria-label="システム構成図">
+      <defs>
+        <marker id="ah" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto">
+          <path d="M0 1L7 4.5L0 8z" fill="#7b8896"/></marker>
+        <marker id="ah2" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto">
+          <path d="M0 1L7 4.5L0 8z" fill="#e8590c"/></marker>
+      </defs>
+      <style>
+        .bx{fill:#fff;stroke:#c8d2de;stroke-width:1.3;rx:7}
+        .bt{font:700 13px "Segoe UI","Yu Gothic UI",Meiryo,sans-serif;fill:#0b2545}
+        .bs{font:11px "Segoe UI","Yu Gothic UI",Meiryo,sans-serif;fill:#6b737d}
+        .lb{font:700 11px "Segoe UI","Yu Gothic UI",Meiryo,sans-serif;fill:#7b8896}
+        .ln{stroke:#7b8896;stroke-width:1.5;fill:none;marker-end:url(#ah)}
+        .lo{stroke:#e8590c;stroke-width:2;fill:none;marker-end:url(#ah2)}
+        .sub{fill:#f4f7fb;stroke:#dbe3ec;stroke-width:1;rx:5}
+        .st{font:600 11.5px "Segoe UI","Yu Gothic UI",Meiryo,sans-serif;fill:#12365f}
+      </style>
+      <!-- band labels -->
+      <rect x="0" y="8" width="1000" height="104" fill="#f7f9fc" rx="6"/>
+      <text class="lb" x="14" y="26">既存資産（そのまま活用）</text>
+      <rect x="0" y="132" width="1000" height="252" fill="#eef4fb" rx="6"/>
+      <text class="lb" x="14" y="150" fill="#1c5fa8">今回ご提案する範囲</text>
+      <rect x="0" y="404" width="1000" height="148" fill="#f7f9fc" rx="6"/>
+      <text class="lb" x="14" y="422">ご利用者（約40ID／同時利用20名想定）</text>
+
+      <!-- existing -->
+      <rect class="bx" x="26" y="40" width="164" height="58"/>
+      <text class="bt" x="50" y="64">電話・メール</text><text class="bs" x="50" y="82">お客さまからの入電</text>
+      <rect class="bx" x="230" y="40" width="200" height="58" stroke="#e8590c"/>
+      <text class="bt" x="252" y="64">コールシステム</text><text class="bs" x="252" y="82">2026年12月 入替予定／CTI</text>
+      <rect class="bx" x="470" y="40" width="200" height="58"/>
+      <text class="bt" x="492" y="64">顧客・工事管理システム</text><text class="bs" x="492" y="82">既存パッケージ（工事依頼）</text>
+      <rect class="bx" x="710" y="40" width="264" height="58"/>
+      <text class="bt" x="732" y="64">社内ID（Microsoft 365 等）</text><text class="bs" x="732" y="82">シングルサインオン・権限管理</text>
+
+      <!-- core -->
+      <rect class="bx" x="26" y="164" width="608" height="200" stroke="#1c5fa8" stroke-width="1.8"/>
+      <text class="bt" x="46" y="188" font-size="14">顧客対応CRM／案件管理（クラウド・ローコード基盤）</text>
+      <rect class="sub" x="46" y="202" width="178" height="46"/><text class="st" x="60" y="222">顧客マスタ</text><text class="bs" x="60" y="238">契約・設備・住所・世帯</text>
+      <rect class="sub" x="238" y="202" width="178" height="46"/><text class="st" x="252" y="222">案件管理・振り分け</text><text class="bs" x="252" y="238">受付〜完了／部署間依頼</text>
+      <rect class="sub" x="430" y="202" width="188" height="46"/><text class="st" x="444" y="222">対応履歴（全文＋要約）</text><text class="bs" x="444" y="238">通話文字起こしを保持</text>
+      <rect class="sub" x="46" y="258" width="178" height="46"/><text class="st" x="60" y="278">工事管理・リードタイム</text><text class="bs" x="60" y="294">希望納期／実績／満足度</text>
+      <rect class="sub" x="238" y="258" width="178" height="46"/><text class="st" x="252" y="278">ナレッジ管理</text><text class="bs" x="252" y="294">解決手順・FAQ</text>
+      <rect class="sub" x="430" y="258" width="188" height="46"/><text class="st" x="444" y="278">権限・監査ログ</text><text class="bs" x="444" y="294">個人情報アクセス記録</text>
+      <rect class="sub" x="46" y="314" width="572" height="36" fill="#fff4ec" stroke="#ffd0ad"/>
+      <text class="st" x="60" y="337" fill="#c2500a">自動化（通知・SLA監視・アンケート配信・データ連携）＋ 画面はノーコードで追加・変更可能</text>
+
+      <!-- AI / BI -->
+      <rect class="bx" x="672" y="164" width="302" height="92" stroke="#8b6fd0"/>
+      <text class="bt" x="694" y="190" fill="#5b3a9e">音声AIサービス（クラウド）</text>
+      <text class="bs" x="694" y="210">通話録音の文字起こし（話者分離）</text>
+      <text class="bs" x="694" y="228">要約・分類・緊急度判定・次アクション抽出</text>
+      <text class="bs" x="694" y="246">国内リージョン／学習に利用しない設定</text>
+      <rect class="bx" x="672" y="272" width="302" height="92"/>
+      <text class="bt" x="694" y="298">分析・BIダッシュボード</text>
+      <text class="bs" x="694" y="318">リードタイム・満足度・分類別トレンド</text>
+      <text class="bs" x="694" y="336">部署別滞留／SLA遵守状況</text>
+      <text class="bs" x="694" y="354">経営会議用レポートの自動更新</text>
+
+      <!-- users -->
+      <rect class="bx" x="26" y="436" width="222" height="58"/><text class="bt" x="48" y="460">サポートセンター</text><text class="bs" x="48" y="478">20名／着信対応・案件起票</text>
+      <rect class="bx" x="266" y="436" width="222" height="58"/><text class="bt" x="288" y="460">ヘルプデスク</text><text class="bs" x="288" y="478">15名／技術対応・工事手配</text>
+      <rect class="bx" x="506" y="436" width="222" height="58"/><text class="bt" x="528" y="460">営業部</text><text class="bs" x="528" y="478">6〜7名／契約変更・提案</text>
+      <rect class="bx" x="746" y="436" width="228" height="58"/><text class="bt" x="768" y="460">管理部門・経営層</text><text class="bs" x="768" y="478">数名／分析レポート閲覧</text>
+      <text class="bs" x="26" y="522">ブラウザ（Chrome／Edge）で利用。スマートフォン・タブレットからも同じデータを参照可能（現場での完了報告に利用）。</text>
+
+      <!-- lines -->
+      <path class="ln" d="M190 69 L226 69"/>
+      <path class="lo" d="M330 100 L330 160"/>
+      <text class="lb" x="338" y="132" fill="#e8590c">CTI：着信・発信番号</text>
+      <path class="ln" d="M570 100 L570 160"/><text class="lb" x="578" y="132">工事データ双方向</text>
+      <path class="ln" d="M842 100 L842 160"/><text class="lb" x="850" y="132">SSO</text>
+      <path class="ln" d="M634 205 L668 205"/><path class="ln" d="M668 235 L638 235"/>
+      <path class="ln" d="M634 300 L668 300"/>
+      <path class="ln" d="M137 368 L137 432"/><path class="ln" d="M377 368 L377 432"/>
+      <path class="ln" d="M617 368 L617 432"/><path class="ln" d="M823 368 L860 400 L860 432"/>
+    </svg>
+    <div class="lgd">
+      <span><i style="background:#eef4fb;border:1px solid #1c5fa8"></i>今回のご提案範囲</span>
+      <span><i style="background:#f7f9fc;border:1px solid #c8d2de"></i>既存システム・ご利用者</span>
+      <span><i style="background:#fff;border:1px solid #e8590c"></i>入替予定（連携設計が要点）</span>
+    </div>
+  </div>
+
+  <div class="grid g2">
+    <div class="card">
+      <h3><svg class="ic sm"><use href="#i-link"/></svg>インターフェース一覧（連携方式）</h3>
+      <div class="tscroll"><table>
+        <thead><tr><th>連携先</th><th>内容</th><th>方向</th><th>方式・タイミング</th></tr></thead>
+        <tbody>
+          <tr><td>コールシステム</td><td>着信イベント・発信番号・通話ID</td><td><span class="tag b">受信</span></td><td>CTI（API／画面ポップアップ連携）・リアルタイム</td></tr>
+          <tr><td>コールシステム</td><td>通話録音ファイル</td><td><span class="tag b">受信</span></td><td>ストレージ連携・終話後バッチ（数分以内）</td></tr>
+          <tr><td>音声AIサービス</td><td>文字起こし・要約・分類</td><td><span class="tag o">双方向</span></td><td>API・終話トリガー</td></tr>
+          <tr><td>顧客・工事管理システム</td><td>顧客／契約マスタ</td><td><span class="tag b">受信</span></td><td>CSV／API・日次（差分）</td></tr>
+          <tr><td>顧客・工事管理システム</td><td>工事依頼・完了情報</td><td><span class="tag o">双方向</span></td><td>API／中間ファイル・随時</td></tr>
+          <tr><td>メール／SMS配信</td><td>アンケート・進捗通知</td><td><span class="tag g">送信</span></td><td>API・イベント駆動</td></tr>
+          <tr><td>Microsoft 365</td><td>認証・Teams通知・帳票出力</td><td><span class="tag o">双方向</span></td><td>SSO／Graph API</td></tr>
+        </tbody>
+      </table></div>
+      <div class="note" style="margin-top:10px"><b>確認事項</b>：コールシステムおよび既存顧客管理システムのAPI仕様（公開範囲・認証方式）を要件定義の初期に確認します。API非公開の場合は中間ファイル連携・画面連携（発信番号キー）で代替する設計を用意しています。</div>
+    </div>
+    <div class="card">
+      <h3><svg class="ic sm"><use href="#i-flow"/></svg>管理者画面（ローコードでの拡張イメージ）</h3>
+      <div class="adm">
+        <div class="sd">
+          <div class="i on"><svg class="ic sm"><use href="#i-board"/></svg>テーブル</div>
+          <div class="i"><svg class="ic sm"><use href="#i-flow"/></svg>自動化フロー</div>
+          <div class="i"><svg class="ic sm"><use href="#i-doc"/></svg>画面（フォーム）</div>
+          <div class="i"><svg class="ic sm"><use href="#i-user"/></svg>ロール・権限</div>
+          <div class="i"><svg class="ic sm"><use href="#i-chart"/></svg>レポート</div>
+        </div>
+        <div class="ct">
+          <table>
+            <thead><tr><th>テーブル</th><th>列数</th><th>件数（想定）</th></tr></thead>
+            <tbody>
+              <tr><td>顧客</td><td>38</td><td>約 5.0万</td></tr>
+              <tr><td>案件</td><td>42</td><td>約 5.8万／年</td></tr>
+              <tr><td>対応履歴（通話）</td><td>24</td><td>約 4.8万／月</td></tr>
+              <tr><td>工事</td><td>36</td><td>約 7,500／年</td></tr>
+              <tr><td>部署間依頼</td><td>18</td><td>約 1.9万／年</td></tr>
+              <tr><td>ナレッジ</td><td>15</td><td>約 400</td></tr>
+            </tbody>
+          </table>
+          <div class="note" style="margin-top:10px">項目追加・入力画面の変更・通知条件の変更は<b>プログラミングなしで実施可能</b>。開発リソースが限られていても、運用しながら自社で育てられます（操作研修・手順書を納品物に含みます）。</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3><svg class="ic sm"><use href="#i-sync"/></svg>段階導入の考え方</h3>
+    <div class="tscroll"><table>
+      <thead><tr><th style="width:96px">フェーズ</th><th>スコープ</th><th>ねらい</th></tr></thead>
+      <tbody>
+        <tr><td><b>STEP 1</b></td><td>CRM本体（顧客・案件・履歴・振り分け・部署間タイムライン）＋ CTI連携 ＋ データ移行</td><td>現行CRMの機能を確実に置き換え、コールシステム入替と足並みを揃える</td></tr>
+        <tr><td><b>STEP 2</b></td><td>通話の文字起こし・AI要約の自動記録 ＋ ナレッジ管理</td><td>手入力の要約作業を削減し、詳細な履歴を資産として蓄積する</td></tr>
+        <tr><td><b>STEP 3</b></td><td>工事管理（リードタイム計測・希望納期差異・満足度アンケート）＋ 分析ダッシュボード</td><td>業者任せだった工事を数値管理し、顧客満足度を定量評価する</td></tr>
+      </tbody>
+    </table></div>
+    <div class="note" style="margin-top:10px">STEP 1 を先に稼働させ、STEP 2・3 は運用開始後に順次追加できます。<b>初期費用を抑えたうえで、効果を確認しながら投資判断</b>いただけます。</div>
+  </div>
+</section>
+
+</main>
+</div>
+
+<div class="callpop" id="pop">
+  <div class="h"><span class="rg"></span>着信中 ― サポートセンター代表</div>
+  <div class="b">
+    <div class="nm">松本 佳代 様</div>
+    <div class="mt">025-5xx-xxxx（登録済み）<br>光テレビ＋インターネット／契約7年目<br>直近対応：2026/07/18 速度低下</div>
+    <div class="ac"><button class="btn o" id="btnAns">応答して開く</button><button class="btn gh" id="btnRej">保留</button></div>
+  </div>
+</div>
+
+<script>
+/* ---------- 共通 ---------- */
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+$$('.rail .r').forEach(r=>r.onclick=()=>{
+  $$('.rail .r').forEach(x=>x.classList.remove('on')); r.classList.add('on');
+  $$('.pg').forEach(p=>p.classList.remove('on')); $('#'+r.dataset.p).classList.add('on');
+  window.scrollTo({top:0,behavior:'smooth'});
+});
+const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+
+/* ---------- P1 着信シミュレーション ---------- */
+const SCRIPT=[
+ ['o','お電話ありがとうございます。サポートセンターの佐藤が承ります。'],
+ ['c','あの、インターネットがつながらなくて…夜になると全然だめなんです。'],
+ ['o','ご不便をおかけしております。松本様のお宅ですね。いつ頃からでしょうか。'],
+ ['c','先週くらいからです。夜9時を過ぎると特にひどくて、動画も止まってしまいます。'],
+ ['o','有線でつないだ場合も同じ状況ですか。'],
+ ['c','はい、パソコンを直接つないでも遅いです。ルーターの再起動は試しましたが変わりません。'],
+ ['o','速度を測っていただけますか。……ありがとうございます、12メガですね。1ギガのご契約ですので明らかに低い値です。'],
+ ['c','隣の部屋の方も同じことを言っていました。建物のせいでしょうか。'],
+ ['o','同じ建物で他にもご申告をいただいております。棟内の設備を調査させてください。'],
+ ['c','在宅勤務なので夜が困ります。立ち会いは土曜の午前でお願いしたいです。'],
+ ['o','承知しました。技術部門で調査のうえ、明日中に一次のご回答を差し上げます。土曜午前の訪問枠も仮で確保いたします。'],
+ ['c','わかりました、よろしくお願いします。']
+];
+let tId=null,sId=null,sec=0,idx=0;
+const fmt=n=>String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0');
+function reset(){
+  clearInterval(tId);clearTimeout(sId);sec=0;idx=0;
+  $('#pop').classList.remove('on');$('#callArea').style.display='none';
+  $('#afterCall').style.display='none';$('#aiHint').style.display='none';
+  $('#p1idle').style.display='';$('#callTimer').textContent='00:00';
+  $('#trs').innerHTML='<div style="font-size:11.5px;color:var(--gray2);text-align:center;padding-top:96px">通話を開始すると、ここに会話が自動で記録されます</div>';
+  $('#btnCall').disabled=false;
+}
+$('#btnReset').onclick=reset;
+$('#btnCall').onclick=()=>{reset();$('#btnCall').disabled=true;setTimeout(()=>$('#pop').classList.add('on'),350)};
+$('#btnRej').onclick=()=>{$('#pop').classList.remove('on');$('#btnCall').disabled=false};
+$('#btnAns').onclick=()=>{
+  $('#pop').classList.remove('on');$('#p1idle').style.display='none';
+  $('#callArea').style.display='';$('#trs').innerHTML='';
+  tId=setInterval(()=>{sec++;$('#callTimer').textContent=fmt(sec)},1000);
+  setTimeout(()=>$('#aiHint').style.display='',2600);
+  next();
+};
+function next(){
+  const t=$('#trs');
+  if(idx>=SCRIPT.length){
+    clearInterval(tId);
+    t.insertAdjacentHTML('beforeend','<div class="msg" style="justify-content:center"><span class="tag g" style="margin:6px auto">通話終了 － AIが対応記録を生成中…</span></div>');
+    t.scrollTop=t.scrollHeight;
+    setTimeout(()=>{$('#afterCall').style.display='';
+      $('#afterCall').scrollIntoView({behavior:'smooth',block:'start'})},1500);
+    return;
+  }
+  const [w,x]=SCRIPT[idx++];
+  const ty=document.createElement('div');
+  ty.className='msg '+w;
+  ty.innerHTML='<span class="sp">'+(w==='o'?'応対':'お客様')+'</span><span class="tx"><span class="typing"><i></i><i></i><i></i></span></span>';
+  t.appendChild(ty);t.scrollTop=t.scrollHeight;
+  sId=setTimeout(()=>{
+    ty.innerHTML='<span class="sp">'+(w==='o'?'応対':'お客様')+'</span><span class="tx">'+esc(x)+'</span><span class="tm">'+fmt(sec)+'</span>';
+    t.scrollTop=t.scrollHeight; sId=setTimeout(next,420);
+  },700+x.length*11);
+}
+
+/* ---------- P2 タイムライン ---------- */
+const CASES=[
+{no:'A-26-08411',ttl:'夜間のインターネット速度低下（集合住宅）',cust:'松本 佳代 様',st:'対応中',cls:'tag y',
+ head:'受付 2026/08/24 21:12 ／ 経過 0.4日 ／ SLA 一次回答 24時間（残 18時間）',
+ items:[
+ ['done','サポートセンター 受付（電話）','08/24 21:12','CTIで顧客を自動照合。<b>通話の文字起こし・AI要約を自動記録</b>し、案件を自動起票。'],
+ ['done','AI分類・振り分け','08/24 21:18','分類「インターネット／速度低下／集合住宅」、緊急度「中」。同一棟の類似2件を自動リンクし<b>技術部門（伝送設備）</b>へ割当。'],
+ ['now','技術部門で調査中','08/25 09:04','担当：伝送設備 3名／遠隔で棟内VDSL区間の品質ログを取得中。<b>一次回答期限 08/25 21:12</b>',''],
+ ['wait','訪問調査（仮枠）','08/30(土) 午前','顧客希望の土曜午前で仮確保済み。確定後にSMSで自動通知。'],
+ ['wait','完了報告・満足度アンケート','―','完了登録の翌日に自動配信。']
+]},
+{no:'A-26-08207',ttl:'プラン変更に伴う宅内工事',cust:'高橋 秀樹 様',st:'滞留 9日',cls:'tag r',
+ head:'受付 2026/08/11 10:34 ／ 経過 13.2日 ／ <b style="color:#c02d3c">工事業者手配で9日滞留（SLA超過）</b>',
+ items:[
+ ['done','サポートセンター 受付（電話）','08/11 10:34','1G＋TVセットへの変更申込。工事が必要と判定。'],
+ ['done','営業部へ振り分け（契約変更）','08/11 11:02','契約書類の送付・回収を実施。'],
+ ['done','契約手続き完了 → 工事手配を依頼','08/13 15:40','ヘルプデスク経由で工事業者へ依頼。'],
+ ['now','工事業者の日程回答待ち','08/14 〜 現在','<b>9日間 回答なし</b>。顧客の希望日（08/20）は既に経過。<span class="tag r">再依頼が必要</span>',
+  '現状のシステムでは「依頼したこと」だけが記録され、この滞留は誰にも見えていませんでした。'],
+ ['wait','施工・完了登録','―','―']
+]},
+{no:'A-26-08350',ttl:'引越に伴う移設工事',cust:'渡辺 理沙 様',st:'完了',cls:'tag g',
+ head:'受付 2026/08/05 13:20 ／ 完了 2026/08/12 ／ <b>リードタイム 7日（希望日どおり）</b>／ 満足度 ★4',
+ items:[
+ ['done','サポートセンター 受付（電話）','08/05 13:20','移設先住所・希望日（08/12）をAI要約から自動取得。'],
+ ['done','ヘルプデスクへ振り分け','08/05 13:35','提供エリア判定・必要工事の確定。'],
+ ['done','工事業者へ依頼 → 日程確定','08/07 09:15','希望日どおり 08/12 午前で確定。SMSで顧客へ自動通知。'],
+ ['done','施工・完了登録（現場スマホから）','08/12 11:40','作業写真2枚を添付。'],
+ ['done','満足度アンケート回収','08/13 18:02','★4「日程がすぐ決まって助かった」']
+]}];
+function renderCase(i){
+  const c=CASES[i];
+  $('#tlCaseNo').innerHTML=c.no+' ／ '+c.cust;
+  $('#tlHead').innerHTML='<div style="font-size:13.5px;font-weight:700;color:var(--navy)">'+c.ttl+' <span class="'+c.cls+'">'+c.st+'</span></div><div style="font-size:11.5px;color:var(--gray);margin-top:4px">'+c.head+'</div>';
+  $('#tlBody').innerHTML=c.items.map(it=>'<div class="it '+it[0]+'"><div class="hd"><span class="ttl">'+it[1]+'</span><span class="dt">'+it[2]+'</span></div><div class="bd">'+it[3]+'</div>'+(it[4]?'<div class="el">※ '+it[4]+'</div>':'')+'</div>').join('');
+  $$('#caseList .kbc').forEach((e,j)=>e.classList.toggle('sel',i===j));
+}
+$('#caseList').innerHTML=CASES.map((c,i)=>'<div class="kbc '+(c.st==='完了'?'ok':c.st.startsWith('滞留')?'al':'')+'" data-i="'+i+'"><div class="id">'+c.no+'</div><div class="tt">'+c.ttl+'</div><div class="mt">'+c.cust+' <span class="'+c.cls+'">'+c.st+'</span></div></div>').join('');
+$$('#caseList .kbc').forEach(e=>e.onclick=()=>renderCase(+e.dataset.i));
+renderCase(0);
+const DEPT=[['サポートセンター',0.4,1.0],['ヘルプデスク',1.8,2.0],['技術部門',2.6,3.0],['営業部',2.1,2.0],['工事業者手配',3.8,2.0]];
+$('#deptBars').innerHTML=DEPT.map(d=>{const ov=d[1]>d[2];
+ return '<div style="margin-bottom:10px"><div style="display:flex;font-size:11.5px;margin-bottom:3px"><span>'+d[0]+'</span><span style="margin-left:auto;font-variant-numeric:tabular-nums;color:'+(ov?'var(--ng)':'var(--gray)')+';font-weight:'+(ov?700:400)+'">'+d[1]+'日 <span style="color:var(--gray2);font-weight:400">/ 標準'+d[2]+'日</span></span></div><div class="bar"><i style="width:'+(d[1]/4.2*100)+'%;background:'+(ov?'var(--ng)':'var(--blue)')+'"></i></div></div>'}).join('');
+</script>
+<script>
+/* ---------- P3 案件ボード ---------- */
+const COLS=[['受付',18],['振り分け済',24],['他部署対応中',61],['工事待ち',32],['完了待ち/確認',12]];
+const CARDS=[
+[['A-26-08411','夜間の速度低下（集合住宅）','サポートセンター','0.4日','',''],
+ ['A-26-08409','請求内容の問い合わせ','サポートセンター','0.6日','',''],
+ ['A-26-08408','リモコン故障・交換希望','サポートセンター','0.8日','','']],
+[['A-26-08404','チャンネル追加の申込','営業部 / 石井','1.2日','',''],
+ ['A-26-08402','メール設定変更の相談','ヘルプデスク / 大野','3.1日','al','SLA超過'],
+ ['A-26-08398','番組が映らない（1台のみ）','ヘルプデスク / 中村','1.9日','','']],
+[['A-26-08360','棟内設備の調査','技術部門 / 伝送設備','4.2日','al','SLA超過'],
+ ['A-26-08315','法人回線の増速契約','営業部 / 山口','6.0日','al','SLA超過'],
+ ['A-26-08344','IP電話の音質不良','技術部門 / 交換設備','2.8日','',''],
+ ['A-26-08331','引越（転出）手続き','営業部 / 石井','1.6日','','']],
+[['A-26-08207','プラン変更に伴う宅内工事','工事業者手配 / C通信建設','9.0日','al','業者回答なし'],
+ ['A-26-08290','新規加入 引込工事','工事業者手配 / A工事協力会社','2.4日','',''],
+ ['A-26-08301','移設工事（市内）','工事業者手配 / B設備工業','3.0日','','']],
+[['A-26-08350','引越に伴う移設工事','完了・アンケート待ち','―','ok','★4'],
+ ['A-26-08288','宅内配線の張替','完了・アンケート待ち','―','ok','★5']]
+];
+$('#kb').innerHTML=COLS.map((c,i)=>'<div class="kbcol"><div class="ch">'+c[0]+'<span class="cn">'+c[1]+'</span></div>'+
+ CARDS[i].map((k,j)=>'<div class="kbc '+k[4]+'" data-c="'+i+'" data-j="'+j+'"><div class="id">'+k[0]+'</div><div class="tt">'+k[1]+'</div><div class="mt">'+k[2]+' ／ 経過 '+k[3]+(k[5]?' <span class="tag '+(k[4]==='al'?'r':'g')+'">'+k[5]+'</span>':'')+'</div></div>').join('')+
+ (c[1]>CARDS[i].length?'<div style="font-size:10.5px;color:var(--gray2);text-align:center;padding:4px">他 '+(c[1]-CARDS[i].length)+' 件</div>':'')+'</div>').join('');
+$$('#kb .kbc').forEach(e=>e.onclick=()=>{
+  $$('#kb .kbc').forEach(x=>x.classList.remove('sel'));e.classList.add('sel');
+  const k=CARDS[+e.dataset.c][+e.dataset.j],d=$('#kbDetail');
+  d.style.display='';
+  d.innerHTML='<h3><svg class="ic sm"><use href="#i-doc"/></svg>'+k[0]+' ／ '+k[1]+'</h3>'+
+   '<div class="grid g2"><div><dl class="kv" style="grid-template-columns:100px 1fr">'+
+   '<dt>ステータス</dt><dd>'+COLS[+e.dataset.c][0]+'</dd><dt>担当</dt><dd>'+k[2]+'</dd><dt>経過日数</dt><dd>'+k[3]+(k[4]==='al'?' <span class="tag r">SLA超過</span>':'')+'</dd>'+
+   '<dt>受付チャネル</dt><dd>電話（通話記録・文字起こしを添付）</dd><dt>関連案件</dt><dd>同一顧客の過去履歴 3件を自動リンク</dd></dl></div>'+
+   '<div class="note">案件をクリックすると、<b>通話の全文・AI要約・部署間の依頼履歴・工事の進捗</b>が1画面で確認できます。左メニューの「案件タイムライン」が詳細画面のイメージです。</div></div>';
+  d.scrollIntoView({behavior:'smooth',block:'nearest'});
+});
+
+/* ---------- P4 工事管理 ---------- */
+const KOJI=[
+['K-26-2207','プラン変更（宅内）','08/11','08/20','―','―',null,'超過中','C通信建設','―','r','遅延'],
+['K-26-2290','新規加入（引込）','08/18','08/26','08/26','―',null,'―','A工事協力会社','―','','手配済'],
+['K-26-2301','移設（市内）','08/17','08/27','08/28','―',null,'+1日','B設備工業','―','y','調整済'],
+['K-26-2255','宅内配線の張替','08/06','08/13','08/13','08/13',7,'0日','A工事協力会社','★5','g','完了'],
+['K-26-2248','引込やり直し','08/04','08/12','08/15','08/15',11,'+3日','D電設','★2','r','完了'],
+['K-26-2233','移設（転居）','08/05','08/12','08/12','08/12',7,'0日','B設備工業','★4','g','完了'],
+['K-26-2219','TV追加設置','08/02','08/09','08/10','08/10',8,'+1日','A工事協力会社','★4','g','完了'],
+['K-26-2201','法人回線 増速','07/29','08/08','08/14','08/14',16,'+6日','C通信建設','★2','r','完了']
+];
+$('#kojiRows').innerHTML=KOJI.map(k=>'<tr><td style="font-variant-numeric:tabular-nums">'+k[0]+'</td><td>'+k[1]+'</td><td>'+k[2]+'</td><td>'+k[3]+'</td><td>'+k[4]+'</td><td>'+k[5]+'</td><td class="num">'+(k[6]?k[6]+'日':'―')+'</td><td>'+(k[7]==='―'?'―':'<span class="tag '+(k[10]||'')+'">'+k[7]+'</span>')+'</td><td>'+k[8]+'</td><td><span class="sat">'+k[9]+'</span></td><td><span class="tag '+(k[11]==='完了'?'g':k[11]==='遅延'?'r':'b')+'">'+k[11]+'</span></td></tr>').join('');
+
+/* ---------- 簡易チャート ---------- */
+function hbars(rows,unit,max,color){
+  const m=max||Math.max(...rows.map(r=>r[1]));
+  return rows.map(r=>'<div style="margin-bottom:9px"><div style="display:flex;font-size:11.5px;margin-bottom:3px"><span>'+r[0]+'</span><span style="margin-left:auto;font-variant-numeric:tabular-nums;color:var(--gray)">'+r[1]+unit+(r[2]?' <span style="color:var(--gray2)">'+r[2]+'</span>':'')+'</span></div><div class="bar"><i style="width:'+(r[1]/m*100)+'%;background:'+(r[3]||color||'var(--blue)')+'"></i></div></div>').join('');
+}
+/* リードタイム内訳（積み上げ） */
+const LT=[['受付〜振り分け',0.4,'#1c5fa8'],['部署内の判定',1.2,'#3d84cf'],['業者手配〜日程確定',3.8,'#e8590c'],['確定〜施工日',3.2,'#f0a06a'],['施工〜完了登録',0.8,'#9aa7b5']];
+const ltSum=LT.reduce((a,b)=>a+b[1],0);
+$('#ltBreak').innerHTML='<div style="display:flex;height:30px;border-radius:5px;overflow:hidden;margin-bottom:12px">'+
+ LT.map(l=>'<div style="width:'+(l[1]/ltSum*100)+'%;background:'+l[2]+';color:#fff;font-size:10.5px;display:flex;align-items:center;justify-content:center" title="'+l[0]+' '+l[1]+'日">'+l[1]+'日</div>').join('')+'</div>'+
+ LT.map(l=>'<div style="font-size:11.5px;display:flex;align-items:center;gap:7px;margin-bottom:5px"><i style="width:11px;height:11px;border-radius:3px;background:'+l[2]+';display:inline-block"></i>'+l[0]+'<span style="margin-left:auto;font-variant-numeric:tabular-nums;color:var(--gray)">'+l[1]+'日（'+Math.round(l[1]/ltSum*100)+'%）</span></div>').join('');
+/* 希望納期差異 */
+$('#gapChart').innerHTML=hbars([['希望日より早い',6,'（満足度 4.5）','#0f7b46'],['希望日どおり',52,'（満足度 4.4）','#1c5fa8'],['1〜2日遅れ',24,'（満足度 3.8）','#f0a06a'],['3〜5日遅れ',13,'（満足度 2.9）','#e8590c'],['6日以上遅れ',5,'（満足度 2.1）','#c02d3c']],'%',52);
+/* 満足度分布 */
+$('#satBars').innerHTML=hbars([['★5',38,'','#0f7b46'],['★4',31,'','#3d84cf'],['★3',16,'','#9aa7b5'],['★2',9,'','#e8590c'],['★1',6,'（自動フォロー起票）','#c02d3c']],'%',38);
+/* 分類 */
+$('#catChart').innerHTML=hbars([['インターネット（接続・速度）',1412,'29%'],['放送・番組（映らない等）',1024,'21%'],['契約変更・料金',876,'18%'],['引越・移設',534,'11%'],['機器の故障・交換',438,'9%'],['配信アプリ・IP電話',389,'8%'],['その他・お問い合わせ',187,'4%']],'件',1412);
+/* 推移（棒＋折れ線） */
+(function(){
+ const D=[['9月',4210,58],['10月',4380,59],['11月',4520,60],['12月',5010,57],['1月',5240,61],['2月',4760,62],['3月',5320,63],['4月',5680,60],['5月',4930,64],['6月',4710,66],['7月',5120,67],['8月',4860,68]];
+ const W=560,H=210,PL=36,PR=30,PB=26,PT=10,mx=6000;
+ const bw=(W-PL-PR)/D.length*.58, step=(W-PL-PR)/D.length;
+ let g='';
+ [0,2000,4000,6000].forEach(v=>{const y=PT+(H-PT-PB)*(1-v/mx);
+  g+='<line x1="'+PL+'" y1="'+y+'" x2="'+(W-PR)+'" y2="'+y+'" stroke="#eceff3"/><text x="'+(PL-5)+'" y="'+(y+3.5)+'" text-anchor="end" font-size="9" fill="#8a919b">'+(v/1000)+'k</text>'});
+ D.forEach((d,i)=>{const h=(H-PT-PB)*d[1]/mx,x=PL+step*i+(step-bw)/2;
+  g+='<rect x="'+x+'" y="'+(H-PB-h)+'" width="'+bw+'" height="'+h+'" fill="#c7ddf3" rx="2"/>'+
+     '<text x="'+(x+bw/2)+'" y="'+(H-PB+13)+'" text-anchor="middle" font-size="9" fill="#8a919b">'+d[0]+'</text>'});
+ const pts=D.map((d,i)=>[PL+step*i+step/2,PT+(H-PT-PB)*(1-d[2]/100)]);
+ g+='<polyline points="'+pts.map(p=>p.join(',')).join(' ')+'" fill="none" stroke="#e8590c" stroke-width="2"/>';
+ pts.forEach((p,i)=>{g+='<circle cx="'+p[0]+'" cy="'+p[1]+'" r="3" fill="#fff" stroke="#e8590c" stroke-width="1.8"/>'});
+ g+='<text x="'+(W-PR+4)+'" y="'+(PT+(H-PT-PB)*(1-.68)+3)+'" font-size="9" fill="#e8590c">68%</text>';
+ $('#trendChart').innerHTML='<svg viewBox="0 0 '+W+' '+H+'" style="width:100%;height:auto">'+g+'</svg>'+
+  '<div class="lgd"><span><i style="background:#c7ddf3"></i>問い合わせ件数（棒・左軸）</span><span><i style="background:#e8590c"></i>一次解決率（折れ線）</span></div>'+
+  '<div class="note" style="margin-top:8px">記録の自動化により<b>一次解決率は58%→68%</b>へ改善（ナレッジ提示と過去履歴の即時参照による効果）。件数の季節変動も可視化され、繁忙期の人員計画に使えます。</div>';
+})();
+</script>
+</body>
+</html>
